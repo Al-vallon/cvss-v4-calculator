@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2023 FIRST.ORG, Inc., Red Hat, and contributors. Licence BSD-2-Clause (voir LICENSE). Interface française : fork de RedHatProductSecurity/cvss-v4-calculator -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculateur CVSS v4.0</title>
+  <script src="https://unpkg.com/vue@3.2.45/dist/vue.global.prod.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app" v-cloak>
+  <a class="back" href="../">← Portail cybersécurité</a>
+  <header class="top">
+    <div class="top-inner">
+      <div class="gauge" :class="sev.cls" :style="{'--pct': (score*10)+'%'}" role="img" :aria-label="'Score '+score+' sur 10, '+sev.label">
+        <div class="gauge-in"><strong>{{ score }}</strong><span>{{ sev.label }}</span></div>
+      </div>
+      <div class="top-main">
+        <h1>Calculateur CVSS v4.0</h1>
+        <button class="vector" @click="copyVector" title="Copier le vecteur" aria-label="Copier le vecteur">
+          <code>{{ vector }}</code><span class="copy">Copier</span>
+        </button>
+        <div class="actions">
+          <input v-model="importText" @keydown.enter="importVector" @input="importError=''" :class="{bad: importError}"
+                 placeholder="Coller un vecteur CVSS:4.0/…" aria-label="Importer un vecteur" spellcheck="false">
+          <button class="btn" @click="importVector">Importer</button>
+          <button class="btn ghost" @click="onReset">Réinitialiser</button>
+          <button class="btn ghost" @click="toggleTheme" :aria-label="'Passer en thème '+(dark?'clair':'sombre')">{{ dark ? '☀' : '☾' }}</button>
+        </div>
+        <p class="err" v-if="importError">{{ importError }}</p>
+      </div>
+    </div>
+    <div class="bar"><i :style="{width: (score*10)+'%'}"></i></div>
+  </header>
+
+  <main>
+    <p class="intro">
+      Survolez un nom de métrique ou une valeur pour afficher sa définition officielle (en anglais, issue du
+      <a href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener">document de spécification</a>).
+      Voir aussi le <a href="https://www.first.org/cvss/v4.0/user-guide" target="_blank" rel="noopener">guide utilisateur</a>
+      et la <a href="https://www.first.org/cvss/v4.0/faq" target="_blank" rel="noopener">FAQ</a>.
+    </p>
+
+    <details class="card breakdown" v-if="vectorInstance.severityBreakdown">
+      <summary>Détail du calcul <small>macro-vecteur {{ macroVector }}</small></summary>
+      <ul>
+        <li v-for="(v, k) in vectorInstance.severityBreakdown" :key="k">
+          <span>{{ trLabel(k) }}</span><b :class="'lv-'+v">{{ trLevel(v) }}</b>
+        </li>
+      </ul>
+    </details>
+
+    <template v-if="cvssConfigData">
+      <details class="card" v-for="(typeData, type, i) in cvssConfigData" :key="type" :open="i===0">
+        <summary>
+          <span>{{ type }}</span>
+          <small>à renseigner par le {{ typeData.fill }}</small>
+        </summary>
+        <section v-for="(group, gname) in typeData.metric_groups" :key="gname" class="group">
+          <h3 v-if="gname">{{ gname }}</h3>
+          <div class="metric" v-for="(m, mname) in group" :key="mname">
+            <label :title="m.tooltip">{{ mname }}</label>
+            <div class="seg" role="group" :aria-label="mname">
+              <button v-for="(o, oname) in m.options" :key="oname" :title="o.tooltip"
+                      :class="{on: vectorInstance.metrics[m.short] == o.value}"
+                      :aria-pressed="vectorInstance.metrics[m.short] == o.value"
+                      @click="onButton(m.short, o.value)">{{ oname }}</button>
+            </div>
+          </div>
+        </section>
+      </details>
+    </template>
+  </main>
+  <div class="toast" :class="{show: toast}" role="status">{{ toast }}</div>
+<footer class="foot">Calculateur CVSS v4.0 — <a href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener">Spécification FIRST</a></footer>
+</div>
+<script src="./cvss40.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

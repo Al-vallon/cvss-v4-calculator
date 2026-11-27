@@ -1,0 +1,36 @@
+name: Update ATT&CK data
+
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-attack-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Build ATT&CK techniques data
+        run: python scripts/build_attack_data.py
+
+      - name: Commit updated techniques.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add attack-mapper/data/techniques.json
+          if git diff --cached --quiet; then
+            echo "Aucun changement détecté dans attack-mapper/data/techniques.json"
+          else
+            git commit -m "chore(attack-mapper): update techniques.json from MITRE ATT&CK"
+            git push
+          fi

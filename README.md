@@ -1,12 +1,59 @@
-# CVSS v4.0 calculator
-The CVSS v4.0 Calculator is built based on the Common Vulnerability Scoring System (CVSS) version 4.0 [Specification Document](https://www.first.org/cvss/v4.0/specification-document). This document serves as the authoritative reference for understanding how to calculate the severity of vulnerabilities.
+# Cyber Portal — Calculateur CVSS v4.0 & ATT&CK Mapper
 
-This project is a web-based application that calculates the CVSS score for a given vulnerability. The core logic is implemented using JavaScript classes that encapsulate the CVSS metrics, scoring calculations, and vector string manipulations:
+Ce dépôt est un portail cybersécurité regroupant deux outils, sans duplication du moteur CVSS :
 
-- The `Vector` class handles the CVSS vector string and the associated metrics. It is the backbone of the application's logic, providing methods to update and validate the vector string, compute equivalent classes, and derive metrics values.
-- The `CVSS40` class is responsible for calculating the CVSS v4.0 score. It interacts with an instance of the `Vector` class to derive the score and determine the severity level.
+## Structure
 
-The application is live and can be accessed at [CVSS v4.0 Calculator](https://redhatproductsecurity.github.io/cvss-v4-calculator/).
+```
+/
+├── index.html                  # Page d'accueil du portail
+├── styles.css                   # Styles de la page d'accueil
+├── cvss/                        # Calculateur CVSS v4.0
+│   ├── index.html
+│   ├── app.js
+│   ├── cvss40.js
+│   ├── metrics.json
+│   ├── styles.css
+│   └── mitre.css
+├── attack-mapper/               # ATT&CK Mapper
+│   ├── index.html
+│   ├── app.js
+│   ├── styles.css
+│   ├── README.md
+│   └── data/
+│       ├── techniques.json     # Données MITRE ATT&CK embarquées (générées)
+│       └── synonyms.json       # Synonymes FR/EN
+├── scripts/
+│   ├── build_attack_data.py    # Build des données ATT&CK (STIX)
+│   ├── attack_search.py         # CLI de recherche locale
+│   └── tests/
+│       └── test_attack_search.py
+└── .github/
+    └── workflows/
+        ├── static.yml           # Déploiement GitHub Pages
+        └── update-attack.yml   # Mise à jour mensuelle des données ATT&CK
+```
+
+## Outils
+
+### Calculateur CVSS v4.0 (`/cvss/`)
+
+Application web basée sur le [Common Vulnerability Scoring System (CVSS) v4.0](https://www.first.org/cvss/v4.0/specification-document) de FIRST.
+
+- Le moteur (`cvss40.js`) et l'interface (`app.js`) sont ceux d'origine (interface française : fork de RedHatProductSecurity).
+- Les métriques (`metrics.json`) et le style (`styles.css`) sont conservés.
+
+### ATT&CK Mapper (`/attack-mapper/`)
+
+- Recherche locale (floue, FR/EN) sur les techniques MITRE ATT&CK embarquées.
+- Pondération : nom 100, outils/malwares/groupes 82, description 58, tactiques 42, plateformes 24.
+- Exports : Markdown, JSON, couche ATT&CK Navigator v4.5.
+- CLI : `python3 scripts/attack_search.py --queries "..." --top 5 --format markdown|json`.
+
+## Déploiement
+
+Le workflow `.github/workflows/static.yml` déploie le site sur GitHub Pages (branche `main`).
 
 ## License
-This project is licensed under the BSD-2-Clause License. See the [LICENSE](./LICENSE) file for more information.
+
+Ce projet est licencié sous la licence BSD-2-Clause — voir le fichier [LICENSE](./LICENSE).

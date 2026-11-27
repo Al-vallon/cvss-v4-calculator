@@ -1,0 +1,54 @@
+{
+  "Fodhelper": [
+    "Fodhelper",
+    "Abuse Elevation Control",
+    "Bypass User Account Control"
+  ],
+  "Chiffrement de données": [
+    "Data Encryption",
+    "Data Encrypted",
+    "Encryption",
+    "Encrypt"
+  ],
+  "Chiffrement": [
+    "Encryption",
+    "Encrypt",
+    "Cryptographie",
+    "Data Encryption"
+  ],
+  "Hachage": [
+    "Hash",
+    "MD5",
+    "SHA-256"
+  ],
+  "Pass the Hash": [
+    "Pass the Hash",
+    "Pass-The-Hash",
+    "PTH"
+  ],
+  "Exfiltration": [
+    "Exfiltration",
+    "Data Exfiltration"
+  ],
+  "Injection": [
+    "Injection",
+    "Code Injection"
+  ],
+  "Rançongiciel": [
+    "Ransomware",
+    "Data Encrypted",
+    "Encryption"
+  ],
+  "Vol": [
+    "Stealth",
+    "Defense Evasion"
+  ],
+  "Persistance": [
+    "Persistence",
+    "Account Manipulation"
+  ],
+  "Récupération de données": [
+    "Data Recovery",
+    "Collection"
+  ]
+}

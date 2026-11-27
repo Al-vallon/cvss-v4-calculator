@@ -1,80 +1,67 @@
 <!DOCTYPE html>
-<!-- Copyright (c) 2023 FIRST.ORG, Inc., Red Hat, and contributors. Licence BSD-2-Clause (voir LICENSE). Interface française : fork de RedHatProductSecurity/cvss-v4-calculator -->
+<!-- Copyright (c) 2026 Al-vallon. Licence BSD-2-Clause (voir LICENSE). Portail cybersécurité : Calculateur CVSS v4.0 + ATT&CK Mapper -->
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Calculateur CVSS v4.0</title>
-  <script src="https://unpkg.com/vue@3.2.45/dist/vue.global.prod.js"></script>
+  <title>Portail Cybersécurité — Calculateur CVSS & ATT&CK Mapper</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
-<div id="app" v-cloak>
+<div id="portal">
   <header class="top">
     <div class="top-inner">
-      <div class="gauge" :class="sev.cls" :style="{'--pct': (score*10)+'%'}" role="img" :aria-label="'Score '+score+' sur 10, '+sev.label">
-        <div class="gauge-in"><strong>{{ score }}</strong><span>{{ sev.label }}</span></div>
-      </div>
       <div class="top-main">
-        <h1>Calculateur CVSS v4.0</h1>
-        <button class="vector" @click="copyVector" title="Copier le vecteur" aria-label="Copier le vecteur">
-          <code>{{ vector }}</code><span class="copy">Copier</span>
-        </button>
-        <div class="actions">
-          <input v-model="importText" @keydown.enter="importVector" @input="importError=''" :class="{bad: importError}"
-                 placeholder="Coller un vecteur CVSS:4.0/…" aria-label="Importer un vecteur" spellcheck="false">
-          <button class="btn" @click="importVector">Importer</button>
-          <button class="btn ghost" @click="onReset">Réinitialiser</button>
-          <button class="btn ghost" @click="toggleTheme" :aria-label="'Passer en thème '+(dark?'clair':'sombre')">{{ dark ? '☀' : '☾' }}</button>
-        </div>
-        <p class="err" v-if="importError">{{ importError }}</p>
+        <h1>Portail Cybersécurité</h1>
+        <p class="sub">Calculateur CVSS v4.0 &mdash; ATT&amp;CK Mapper</p>
       </div>
+      <button id="themeToggle" class="btn ghost" type="button" aria-label="Passer en thème clair/sombre" title="Thème clair / sombre">☾</button>
     </div>
-    <div class="bar"><i :style="{width: (score*10)+'%'}"></i></div>
   </header>
 
   <main>
-    <p class="intro">
-      Survolez un nom de métrique ou une valeur pour afficher sa définition officielle (en anglais, issue du
-      <a href="https://www.first.org/cvss/v4.0/specification-document" target="_blank" rel="noopener">document de spécification</a>).
-      Voir aussi le <a href="https://www.first.org/cvss/v4.0/user-guide" target="_blank" rel="noopener">guide utilisateur</a>
-      et la <a href="https://www.first.org/cvss/v4.0/faq" target="_blank" rel="noopener">FAQ</a>.
-    </p>
+    <section class="hero">
+      <h2>Évaluez une vulnérabilité. Cartographiez un adversaire.</h2>
+      <p>Deux outils libres et gratuits pour la sécurité offensive et défensive : un calculateur CVSS v4.0 en français, et un mapper ATT&amp;CK avec recherche locale, filtres, panier et exports.</p>
+    </section>
 
-    <details class="card breakdown" v-if="vectorInstance.severityBreakdown">
-      <summary>Détail du calcul <small>macro-vecteur {{ macroVector }}</small></summary>
-      <ul>
-        <li v-for="(v, k) in vectorInstance.severityBreakdown" :key="k">
-          <span>{{ trLabel(k) }}</span><b :class="'lv-'+v">{{ trLevel(v) }}</b>
-        </li>
-      </ul>
-    </details>
-
-    <template v-if="cvssConfigData">
-      <details class="card" v-for="(typeData, type, i) in cvssConfigData" :key="type" :open="i===0">
-        <summary>
-          <span>{{ type }}</span>
-          <small>à renseigner par le {{ typeData.fill }}</small>
-        </summary>
-        <section v-for="(group, gname) in typeData.metric_groups" :key="gname" class="group">
-          <h3 v-if="gname">{{ gname }}</h3>
-          <div class="metric" v-for="(m, mname) in group" :key="mname">
-            <label :title="m.tooltip">{{ mname }}</label>
-            <div class="seg" role="group" :aria-label="mname">
-              <button v-for="(o, oname) in m.options" :key="oname" :title="o.tooltip"
-                      :class="{on: vectorInstance.metrics[m.short] == o.value}"
-                      :aria-pressed="vectorInstance.metrics[m.short] == o.value"
-                      @click="onButton(m.short, o.value)">{{ oname }}</button>
-            </div>
-          </div>
-        </section>
-      </details>
-    </template>
+    <section class="cards" aria-label="Outils du portail">
+      <a class="card portal-card" href="./cvss/" aria-label="Ouvrir le calculateur CVSS v4.0">
+        <div class="pc-badge" aria-hidden="true">CVSS</div>
+        <h3>Calculateur CVSS</h3>
+        <p>Calcule la score de sévérité CVSS v4.0 (métriques de base, menace, environnement, compléments) à partir d'un vecteur, avec détail des équivalences.</p>
+        <span class="pc-cta">Ouvrir le calculateur <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card portal-card" href="./attack-mapper/" aria-label="Ouvrir le ATT&CK Mapper">
+        <div class="pc-badge" aria-hidden="true">ATT&amp;CK</div>
+        <h3>ATT&amp;CK Mapper</h3>
+        <p>Recherche locale (FR/EN) dans les techniques MITRE ATT&amp;CK, pondération des correspondances, filtres tactique/plateforme, panier et exports (Markdown, JSON, couche Navigator v4.5).</p>
+        <span class="pc-cta">Ouvrir le mapper <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
   </main>
-  <div class="toast" :class="{show: toast}" role="status">{{ toast }}</div>
+
+  <footer class="foot">
+    <p>Les données ATT&amp;CK sont embarquées localement — aucune clé API, aucun appel réseau au moment de la recherche.</p>
+  </footer>
 </div>
-<script src="cvss40.js"></script>
-<script src="app.js"></script>
+
+<script>
+  (function () {
+    var stored = null;
+    try { stored = localStorage.getItem("portal-theme"); } catch (e) {}
+    var dark = stored ? stored === "dark" : (window.matchMedia("(prefers-color-scheme: dark)").matches);
+    var apply = function () {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      try { localStorage.setItem("portal-theme", dark ? "dark" : "light"); } catch (e) {}
+    };
+    apply();
+    var btn = document.getElementById("themeToggle");
+    btn.addEventListener("click", function () { dark = !dark; apply(); btn.setAttribute("aria-label", "Passer en thème " + (dark ? "clair" : "sombre")); btn.textContent = dark ? "☀" : "☾"; });
+    btn.setAttribute("aria-label", "Passer en thème " + (dark ? "clair" : "sombre"));
+    btn.textContent = dark ? "☀" : "☾";
+  })();
+</script>
 </body>
 </html>

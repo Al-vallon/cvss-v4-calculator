@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Al-vallon. Licence BSD-2-Clause (voir LICENSE). ATT&CK Mapper : portail cybersécurité -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATT&amp;CK Mapper — Recherche MITRE ATT&CK</title>
+  <script src="https://unpkg.com/vue@3.2.45/dist/vue.global.prod.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+<div id="app" v-cloak>
+  <a class="back" href="../">← Portail cybersécurité</a>
+
+  <header class="top">
+    <div class="top-inner">
+      <div class="top-main">
+        <h1>ATT&amp;CK Mapper</h1>
+        <p class="sub">Recherche locale · MITRE ATT&amp;CK</p>
+      </div>
+      <button class="btn ghost" type="button" @click="toggleTheme" :aria-label="'Passer en thème '+(dark?'clair':'sombre')">{{ dark ? '☀' : '☾' }}</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="mitre-card" aria-label="Recherche ATT&CK">
+      <div class="mitre-heading">
+        <div class="mitre-mark" aria-hidden="true">⬡</div>
+        <div class="mitre-heading-main">
+          <p class="mitre-eyebrow">Threat Intelligence</p>
+          <h2>ATT&amp;CK Mapper</h2>
+          <p class="mitre-subtitle">Recherche locale floue (FR/EN), pondérée par correspondance.</p>
+        </div>
+        <div class="mitre-status"><i></i>Live · données embarquées</div>
+      </div>
+
+      <div class="mitre-search">
+        <span class="search-glyph" aria-hidden="true">⌕</span>
+        <textarea v-model="queryText" @input="onQueryInput" rows="3"
+                  placeholder="Une requête par ligne…&#10;e.g.&#10;fodhelper&#10;chiffrement de données&#10;pass the hash"
+                  aria-label="Recherches ATT&CK, une requête par ligne"></textarea>
+        <button type="button" class="mitre-go" @click="runSearch">Rechercher</button>
+      </div>
+
+      <div class="mitre-suggestions" v-if="suggestions.length">
+        <span>Suggestions</span>
+        <button v-for="s in suggestions" :key="s" type="button" @click="setQuery(s)">{{ s }}</button>
+      </div>
+
+      <div class="mitre-results">
+        <template v-for="(g, gi) in results" :key="gi">
+          <div class="results-caption">
+            <span><i></i>{{ g.query }}</span>
+            <small>{{ g.results.length }} technique(s) · top {{ top }}</small>
+          </div>
+          <div v-if="!g.results.length" class="mitre-empty">
+            <div class="empty-orbit" aria-hidden="true">?</div>
+            <p>Aucun résultat pour « {{ g.query }} ».</p>
+          </div>
+          <div v-for="r in g.results" :key="r.id" class="technique">
+            <div class="technique-id">{{ r.id }}</div>
+            <div class="technique-main">
+              <h3>{{ r.name }}</h3>
+              <div class="technique-tags">
+                <span v-for="t in r.tactics" :key="t" class="tag">{{ t }}</span>
+              </div>
+              <p class="excerpt">{{ r.description }}</p>
+            </div>
+            <div class="technique-side">
+              <span class="score" :title="'Score de pertinence : ' + r.score">{{ r.score }}</span>
+              <a class="technique-link" :href="r.url" target="_blank" rel="noopener">attack.mitre.org ↗</a>
+              <button type="button" class="btn small" :class="{on: isSelected(r)}" @click="toggleSelect(r)">
+                {{ isSelected(r) ? '✓' : '+' }} Panier
+              </button>
+            </div>
+          </div>
+        </template>
+        <div v-if="!results.length" class="mitre-empty">
+          <div class="empty-orbit" aria-hidden="true">?</div>
+          <p>Entrez une ou plusieurs requêtes pour lancer la recherche locale.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card panel" aria-label="Filtres, panier et exports">
+      <div class="panel-head">
+        <h2>Filtres, panier et exports</h2>
+      </div>
+
+      <div class="filters">
+        <div class="filter">
+          <label for="tacticFilter">Tactique</label>
+          <select id="tacticFilter" v-model="tactic" @change="runSearch">
+            <option value="">Toutes</option>
+            <option v-for="t in tactics" :key="t" :value="t">{{ t }}</option>
+          </select>
+        </div>
+        <div class="filter">
+          <label for="platformFilter">Plateforme</label>
+          <select id="platformFilter" v-model="platform" @change="runSearch">
+            <option value="">Toutes</option>
+            <option v-for="p in platforms" :key="p" :value="p">{{ p }}</option>
+          </select>
+        </div>
+        <button type="button" class="btn ghost" @click="clearFilters">Réinitialiser les filtres</button>
+      </div>
+
+      <div class="cart">
+        <h3>Panier <small>({{ selected.length }})</small></h3>
+        <p v-if="!selected.length" class="cart-empty">Aucune technique sélectionnée pour l'instant.</p>
+        <ul v-else>
+          <li v-for="(r, i) in selected" :key="r.id + i">
+            <span class="cart-id">{{ r.id }}</span>
+            <span class="cart-name">{{ r.name }}</span>
+            <span class="cart-score">{{ r.score }}</span>
+            <button type="button" class="btn small ghost" @click="removeSelected(r.id)">Retirer</button>
+          </li>
+        </ul>
+      </div>
+
+      <div class="exports">
+        <h3>Exports</h3>
+        <div class="export-row">
+          <button type="button" class="btn" @click="copyMarkdown" :disabled="!canExport">Exporter / Copier (Markdown)</button>
+          <button type="button" class="btn" @click="copyJSON" :disabled="!canExport">Exporter / Copier (JSON)</button>
+          <button type="button" class="btn" @click="copyNavigator" :disabled="!canExport">Exporter / Copier (Navigator v4.5)</button>
+        </div>
+        <p v-if="!canExport" class="cart-empty">Sélectionnez une ou plusieurs techniques dans le panier.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" :class="{show: toast}" role="status">{{ toast }}</div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
